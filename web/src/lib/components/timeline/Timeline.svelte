@@ -26,6 +26,8 @@
   import { queryClient } from '#lib/queries/client.ts';
   import { keyboardManager } from '#lib/stores/keyboard-manager.svelte.ts';
   import { mediaQueryManager } from '#lib/stores/media-query-manager.svelte.ts';
+  import '#lib/utils/ios-safari-overview-shell.css';
+  import { iphoneSafariOverviewShell } from '#lib/utils/ios-safari-overview-shell.ts';
   import { isAssetViewerRoute, navigate } from '#lib/utils/navigation.ts';
   import { getTimes, toTimelineAsset, type ScrubberListener } from '#lib/utils/timeline-util.ts';
   import {
@@ -72,6 +74,7 @@
         asset: TimelineAsset,
       ) => void,
     ) => void;
+    collapseSafariBars?: boolean;
   }
 
   let {
@@ -93,6 +96,7 @@
     empty,
     customThumbnailLayout,
     onThumbnailClick,
+    collapseSafariBars = false,
   }: Props = $props();
 
   const timelineManager = new TimelineManager();
@@ -640,6 +644,7 @@
   bind:clientWidth={timelineManager.viewportWidth}
   bind:this={scrollableElement}
   onscroll={() => (handleTimelineScroll(), timelineManager.updateSlidingWindow(), updateIsScrolling())}
+  {@attach iphoneSafariOverviewShell(collapseSafariBars)}
 >
   <section id="virtual-timeline" class:invisible style:height={timelineManager.totalViewerHeight + 'px'}>
     <section

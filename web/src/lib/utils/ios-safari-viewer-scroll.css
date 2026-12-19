@@ -1,0 +1,31 @@
+/* Safari requires a root-page scroll range before it will collapse its address and tab bars. */
+html.ios-safari-viewer-scroll,
+html.ios-safari-viewer-scroll body {
+  overscroll-behavior-y: none;
+  scrollbar-width: none;
+}
+
+html.ios-safari-viewer-scroll body {
+  height: calc(100dvh + 128px);
+  overflow-y: scroll;
+}
+
+@media (orientation: portrait) {
+  html.ios-safari-viewer-scroll body {
+    /* Keep scroll room on both sides so either gesture direction can drive Safari's browser bars repeatedly. */
+    height: calc(100lvh + 256px);
+  }
+}
+
+html.ios-safari-viewer-scroll [data-ios-safari-viewer-scroll-root] {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+html.ios-safari-viewer-scroll::-webkit-scrollbar,
+html.ios-safari-viewer-scroll body::-webkit-scrollbar {
+  display: none;
+}

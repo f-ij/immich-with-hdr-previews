@@ -9,7 +9,14 @@ type TouchEventLike = {
 };
 const asTouchEvent = (event: Event) => event as unknown as TouchEventLike;
 
-export const zoomImageAction = (options?: { zoomTarget?: HTMLElement }) => (node: HTMLElement) => {
+type ZoomImageOptions = {
+  zoomTarget?: HTMLElement;
+  // CSS touch-action for the zoom surface; `pan-y` lets iPhone Safari collapse its bars on vertical drags.
+  touchAction?: string;
+  shouldZoomOnSingleTouch?: () => boolean;
+};
+
+export const zoomImageAction = (options?: ZoomImageOptions) => (node: HTMLElement) => {
   const zoomInstance = createZoomImageWheel(node, {
     maxZoom: 10,
     maxWheelDelta: 60,
@@ -17,6 +24,7 @@ export const zoomImageAction = (options?: { zoomTarget?: HTMLElement }) => (node
     pinchZoomRatio: 0.01,
     initialState: untrack(() => assetViewerManager.zoomState),
     zoomTarget: options?.zoomTarget,
+    shouldZoomOnSingleTouch: options?.shouldZoomOnSingleTouch,
   });
 
   const controller = new AbortController();
@@ -124,7 +132,7 @@ export const zoomImageAction = (options?: { zoomTarget?: HTMLElement }) => (node
   );
 
   node.style.overflow = 'visible';
-  node.style.touchAction = 'none';
+  node.style.touchAction = options?.touchAction ?? 'none';
 
   const unsubscribes = untrack(() => [
     assetViewerManager.on({ ZoomChange: (state) => zoomInstance.setState(state) }),

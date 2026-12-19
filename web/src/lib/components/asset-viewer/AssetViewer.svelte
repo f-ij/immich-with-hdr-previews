@@ -1,5 +1,6 @@
 <script lang="ts">
   import { focusTrap } from '#lib/actions/focus-trap.ts';
+  import type { SwipeEvent } from '#lib/actions/swipe.ts';
   import OnEvents from '#lib/components/OnEvents.svelte';
   import AssetViewerNavBar from '#lib/components/asset-viewer/AssetViewerNavBar.svelte';
   import { preloadManager } from '#lib/components/asset-viewer/PreloadManager.svelte.ts';
@@ -29,6 +30,9 @@
   import { navigateToAsset } from '#lib/utils/asset-utils.ts';
   import { handleError } from '#lib/utils/handle-error.ts';
   import { InvocationTracker } from '#lib/utils/invocationTracker.ts';
+  import { isIphoneSafariTab } from '#lib/utils/ios-safari-scroll.ts';
+  import '#lib/utils/ios-safari-viewer-scroll.css';
+  import { enableIphoneSafariViewerScroll } from '#lib/utils/ios-safari-viewer-scroll.ts';
   import { navigate } from '#lib/utils/navigation.ts';
   import { SlideshowHistory } from '#lib/utils/slideshow-history.ts';
   import { toTimelineAsset } from '#lib/utils/timeline-util.ts';
@@ -43,7 +47,6 @@
   import { CommandPaletteDefaultProvider, shortcuts } from '@immich/ui';
   import { type MutationMeta } from '@tanstack/svelte-query';
   import { onDestroy, onMount } from 'svelte';
-  import type { SwipeCustomEvent } from 'svelte-gestures';
   import { t } from 'svelte-i18n';
   import { fly } from 'svelte/transition';
   import { browser } from '$app/env';
@@ -134,6 +137,9 @@
 
   let isPlayingOriginalVideo = $state($alwaysLoadOriginalVideo);
   let slideshowStartAssetId = $state<string>();
+  const allowVerticalPageScroll = browser && isIphoneSafariTab();
+  let areViewerControlsVisible = $state(true);
+  const toggleViewerControls = () => (areViewerControlsVisible = !areViewerControlsVisible);
 
   const setPlayOriginalVideo = (value: boolean) => {
     isPlayingOriginalVideo = value;
@@ -204,6 +210,7 @@
 
   onMount(() => {
     syncAssetViewerOpenClass(true);
+    const disableIphoneSafariViewerScroll = enableIphoneSafariViewerScroll(assetViewerHtmlElement);
     const slideshowStateUnsubscribe = slideshowState.subscribe((value) => {
       if (value === SlideshowState.PlaySlideshow) {
         slideshowHistory.reset();
@@ -224,6 +231,7 @@
     });
 
     return () => {
+      disableIphoneSafariViewerScroll();
       slideshowStateUnsubscribe();
       slideshowNavigationUnsubscribe();
     };
@@ -439,7 +447,7 @@
       !assetViewerManager.isShowEditor,
   );
 
-  const onSwipe = (event: SwipeCustomEvent) => {
+  const onSwipe = (event: SwipeEvent) => {
     if (assetViewerManager.zoom > 1) {
       return;
     }
@@ -482,7 +490,10 @@
 >
   <!-- Top navigation bar -->
   {#if $slideshowState === SlideshowState.None && !assetViewerManager.isShowEditor}
-    <div class="pointer-events-none col-span-4 col-start-1 row-span-1 row-start-1 transition-transform">
+    <div
+      data-testid="asset-viewer-navbar"
+      class="pointer-events-none col-span-4 col-start-1 row-span-1 row-start-1 transition-transform"
+    >
       <AssetViewerNavBar
         {asset}
         {album}
@@ -491,6 +502,7 @@
         onClose={onClose ? () => onClose(stack?.primaryAssetId ?? asset.id) : undefined}
         {isPlayingOriginalVideo}
         {setPlayOriginalVideo}
+        controlsVisible={areViewerControlsVisible}
       />
     </div>
   {/if}
@@ -528,6 +540,8 @@
         onVideoEnded={() => navigateAsset()}
         onVideoStarted={handleVideoStarted}
         playOriginalVideo={isPlayingOriginalVideo}
+        controlsVisible={areViewerControlsVisible}
+        onClick={toggleViewerControls}
       />
     {:else if viewerKind === 'LiveVideoViewer'}
       <VideoWrapperViewer
@@ -540,13 +554,23 @@
         onNextAsset={() => navigateAsset('next')}
         onVideoEnded={() => (assetViewerManager.isPlayingMotionPhoto = false)}
         playOriginalVideo={isPlayingOriginalVideo}
+        controlsVisible={areViewerControlsVisible}
+        onClick={toggleViewerControls}
       />
     {:else if viewerKind === 'ImagePanaramaViewer'}
       <ImagePanoramaViewer {asset} {ocrData} />
     {:else if viewerKind === 'CropArea'}
       <CropArea {asset} />
     {:else if viewerKind === 'PhotoViewer'}
-      <PhotoViewer cursor={{ ...cursor, current: asset }} {sharedLink} {ocrData} {assetFaces} {onSwipe} />
+      <PhotoViewer
+        cursor={{ ...cursor, current: asset }}
+        {sharedLink}
+        {ocrData}
+        {assetFaces}
+        {onSwipe}
+        {allowVerticalPageScroll}
+        onClick={toggleViewerControls}
+      />
     {:else if viewerKind === 'VideoViewer'}
       <VideoWrapperViewer
         {asset}
@@ -560,6 +584,8 @@
         onVideoEnded={() => navigateAsset()}
         onVideoStarted={handleVideoStarted}
         playOriginalVideo={isPlayingOriginalVideo}
+        controlsVisible={areViewerControlsVisible}
+        onClick={toggleViewerControls}
       />
     {/if}
 

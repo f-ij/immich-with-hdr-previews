@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { singleClick } from '#lib/actions/single-click.ts';
+  import { swipe, type SwipeEvent } from '#lib/actions/swipe.ts';
   import { zoomImageAction } from '#lib/actions/zoom-image.ts';
   import AdaptiveImage from '#lib/components/AdaptiveImage.svelte';
   import AssetViewerEvents from '#lib/components/AssetViewerEvents.svelte';
@@ -18,7 +20,6 @@
   import { type AssetFaceResponseDto, type AssetOcrResponseDto, type SharedLinkResponseDto } from '@immich/sdk';
   import { shortcuts, toastManager } from '@immich/ui';
   import { onDestroy, untrack } from 'svelte';
-  import { useSwipe, type SwipeCustomEvent } from 'svelte-gestures';
   import { t } from 'svelte-i18n';
   import type { AssetCursor } from './AssetViewer.svelte';
 
@@ -30,7 +31,9 @@
     assetFaces?: AssetFaceResponseDto[];
     onReady?: () => void;
     onError?: () => void;
-    onSwipe?: (event: SwipeCustomEvent) => void;
+    onSwipe?: (event: SwipeEvent) => void;
+    allowVerticalPageScroll?: boolean;
+    onClick?: () => void;
   };
 
   let {
@@ -42,10 +45,15 @@
     onReady,
     onError,
     onSwipe,
+    allowVerticalPageScroll = false,
+    onClick,
   }: Props = $props();
 
   const { slideshowState, slideshowLook } = slideshowStore;
   const asset = $derived(cursor.current);
+  // On iPhone Safari vertical drags scroll the page (collapsing Safari's bars); one-finger panning only once zoomed in.
+  const viewerTouchAction = $derived(allowVerticalPageScroll ? 'pan-y' : 'none');
+  const shouldZoomOnSingleTouch = $derived(allowVerticalPageScroll ? () => assetViewerManager.zoom > 1 : undefined);
 
   let visibleImageReady: boolean = $state(false);
 
@@ -229,10 +237,12 @@
   class="relative size-full select-none"
   bind:clientWidth={containerWidth}
   bind:clientHeight={containerHeight}
+  data-testid="photo-viewer"
   role="presentation"
   ondblclick={onZoom}
-  {@attach zoomImageAction({ zoomTarget: adaptiveImage })}
-  {...useSwipe((event) => onSwipe?.(event))}
+  {@attach singleClick(onClick)}
+  {@attach zoomImageAction({ zoomTarget: adaptiveImage, touchAction: viewerTouchAction, shouldZoomOnSingleTouch })}
+  {@attach swipe({ onSwipe, touchAction: viewerTouchAction })}
 >
   <AdaptiveImage
     {asset}
