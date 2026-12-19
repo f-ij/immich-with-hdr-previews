@@ -1,3 +1,9 @@
+> [!WARNING]
+> This is an experimental personal fork. Use at your own risk.
+
+> [!NOTE]
+> This fork adds web UI and iPhone Safari viewer improvements on top of upstream Immich. See [fork.md](fork.md) for included changes and branch structure.
+
 <p align="center"> 
   <br/>
   <a href="https://opensource.org/license/agpl-v3"><img src="https://img.shields.io/badge/License-AGPL_v3-blue.svg?color=3F51B5&style=for-the-badge&label=License&logoColor=000000&labelColor=ececec" alt="License: AGPLv3"></a>
