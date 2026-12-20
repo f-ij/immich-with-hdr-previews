@@ -466,17 +466,21 @@
 
         <div
           {@attach disableAutohide}
+          class={[
+            'pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-black/80 mask-smoothstep-to-top transition-opacity duration-200',
+            { 'opacity-0': !controlsVisible },
+          ]}
+        ></div>
+        <div
+          {@attach disableAutohide}
           data-testid="video-controls"
           class={[
-            'pointer-events-none relative isolate z-10 flex h-32 w-full flex-col justify-end px-4 transition-[transform,opacity] duration-200',
+            'pointer-events-none relative z-10 flex h-32 w-full flex-col justify-end px-4 transition-[transform,opacity] duration-200',
             { 'translate-y-full opacity-0': !controlsVisible },
           ]}
           aria-hidden={!controlsVisible}
           inert={!controlsVisible}
         >
-          <div
-            class="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-48 bg-black/80 mask-smoothstep-to-top"
-          ></div>
           <media-control-bar
             part="bottom"
             class={['flex h-10 w-full gap-2', controlsVisible ? 'pointer-events-auto' : 'pointer-events-none']}
