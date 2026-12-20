@@ -8662,6 +8662,7 @@ export enum ImageEffort {
     Max = "max"
 }
 export enum ImageFormat {
+    Avif = "avif",
     Jpeg = "jpeg",
     Jxl = "jxl",
     Webp = "webp"

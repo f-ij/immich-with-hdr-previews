@@ -1,3 +1,5 @@
+#[cfg(feature = "server")]
+mod avif;
 #[cfg(feature = "codecs")]
 pub use codecs;
 #[cfg(feature = "server")]

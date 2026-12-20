@@ -40,6 +40,7 @@
             key="image.thumbnail.format"
             bind:value={configToEdit.image.thumbnail.format}
             options={[
+              { value: ImageFormat.Avif, text: 'AVIF' },
               { value: ImageFormat.Jpeg, text: 'JPEG' },
               { value: ImageFormat.Jxl, text: 'JPEG XL' },
               { value: ImageFormat.Webp, text: 'WebP' },
@@ -113,6 +114,7 @@
             key="image.preview.format"
             bind:value={configToEdit.image.preview.format}
             options={[
+              { value: ImageFormat.Avif, text: 'AVIF' },
               { value: ImageFormat.Jpeg, text: 'JPEG' },
               { value: ImageFormat.Jxl, text: 'JPEG XL' },
               { value: ImageFormat.Webp, text: 'WebP' },
@@ -195,6 +197,7 @@
             key="image.fullsize.format"
             bind:value={configToEdit.image.fullsize.format}
             options={[
+              { value: ImageFormat.Avif, text: 'AVIF' },
               { value: ImageFormat.Jpeg, text: 'JPEG' },
               { value: ImageFormat.Jxl, text: 'JPEG XL' },
               { value: ImageFormat.Webp, text: 'WebP' },

@@ -17,10 +17,15 @@ The previous custom HDR AVIF preview workaround has been removed now that upstre
 - **iPhone Safari bar collapse & scrolling** (`ios-safari-scroll`, `ios-safari-overview-shell`, `ios-safari-viewer-scroll`, `zoom-image`, `Timeline`, `Scrubber`, photos page): lets iPhone Safari's address and tab bars collapse in both the photo overview and asset viewer while preventing unwanted page panning when scrubbing the timeline or zooming.
 - **iPhone Add to Home Screen (standalone PWA) edge-to-edge layout** (`app.html`, `app.css`, `AssetViewer`, `AssetViewerNavBar`, `VideoNativeViewer`, `Scrubber`): enables `viewport-fit=cover` with `black-translucent` status bar so standalone PWA mode uses the full screen edge-to-edge while padding interactive controls around safe-area insets.
 
+## Included Native AVIF Preview Support
+
+- **Isolated AVIF encoder** (`native/crates/native_core/src/avif.rs`, `native/crates/native_core/tests/avif.rs`): adds `AVIF` as a first-class image format alongside JPEG, JPEG XL, and WebP using Immich `v4.0.0`'s own linear-light `libvips` HDR pipeline (`Hdr::Native` → 10-bit BT.2020 PQ CICP AVIF for HDR inputs, 8-bit ICC AVIF for SDR inputs, 4:2:0 subsampling for Apple Silicon hardware AV1 decoding).
+- **Minimal upstream hooks:** 1–3 line enum/dispatch additions in `native_core/src/{lib,io}.rs`, `server/src/enum.ts`, `open-api/immich-openapi-specs.json`, `packages/sdk/src/fetch-client.ts`, and `web/src/routes/admin/system-settings/ImageSettings.svelte`.
+
 ## Safety Boundaries
 
-- No server, database, SDK, or OpenAPI changes are included on `main-f-ij`.
-- Stock upstream Immich can be restored at any time without migrations or thumbnail regeneration.
+- No database migrations, tables, or columns are added.
+- Generated `.avif` previews are ordinary `asset_files` records and can be replaced at any time by switching format and running thumbnail regeneration on stock Immich.
 
 ## Updating From Upstream
 

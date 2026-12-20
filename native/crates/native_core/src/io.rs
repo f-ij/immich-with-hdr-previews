@@ -44,6 +44,7 @@ impl Source<'_> {
 #[napi(string_enum = "lowercase")]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Format {
+    Avif,
     Jpeg,
     Jxl,
     Webp,
@@ -97,7 +98,7 @@ pub enum Hdr {
 impl Encode {
     pub fn hdr(&self) -> Option<Hdr> {
         match self.format {
-            Format::Jxl => Some(Hdr::Native),
+            Format::Avif | Format::Jxl => Some(Hdr::Native),
             Format::Jpeg => Some(Hdr::GainMap),
             Format::Webp => None,
         }
@@ -111,6 +112,7 @@ impl Encode {
             )
             .set("Q", self.quality as i32);
         match self.format {
+            Format::Avif => crate::avif::save(image, path, options, self.effort)?,
             Format::Jpeg => {
                 let subsample = if self.quality >= 80 {
                     ForeignSubsample::Off
