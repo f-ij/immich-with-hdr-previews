@@ -15,6 +15,7 @@ The previous custom HDR AVIF preview workaround has been removed now that upstre
 - **Tap-to-toggle viewer controls** (`AssetViewer`, `AssetViewerNavBar`, `PhotoViewer`, `VideoNativeViewer`, `VideoWrapperViewer`, `single-click`): single click/tap on a photo or video toggles the top navbar actions and video controls while keeping the close button reachable, without triggering on double-click or drag.
 - **Swipe recovery after pinch gestures** (`swipe`): restores horizontal asset swiping after a canceled pinch gesture.
 - **iPhone Safari bar collapse & scrolling** (`ios-safari-scroll`, `ios-safari-overview-shell`, `ios-safari-viewer-scroll`, `zoom-image`, `Timeline`, `Scrubber`, photos page): lets iPhone Safari's address and tab bars collapse in both the photo overview and asset viewer while preventing unwanted page panning when scrubbing the timeline or zooming.
+- **iPhone Add to Home Screen (standalone PWA) edge-to-edge layout** (`app.html`, `app.css`, `AssetViewer`, `AssetViewerNavBar`, `VideoNativeViewer`, `Scrubber`): enables `viewport-fit=cover` with `black-translucent` status bar so standalone PWA mode uses the full screen edge-to-edge while padding interactive controls around safe-area insets.
 
 ## Safety Boundaries
 

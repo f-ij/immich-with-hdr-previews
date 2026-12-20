@@ -76,12 +76,12 @@
 <CommandPaletteDefaultProvider name={$t('assets')} actions={withoutIcons([Close, Cast, ...Object.values(Actions)])} />
 
 <div
-  class="relative isolate flex h-16 place-items-center justify-between px-3 drop-shadow-[0_0_1px_rgba(0,0,0,0.4)] transition-transform duration-200"
+  class="relative isolate flex h-[calc(4rem+var(--safe-area-top))] place-items-center justify-between pt-(--safe-area-top) ps-[calc(0.75rem+var(--safe-area-left))] pe-[calc(0.75rem+var(--safe-area-right))] drop-shadow-[0_0_1px_rgba(0,0,0,0.4)] transition-transform duration-200"
 >
   <div
     data-testid="asset-viewer-navbar-backdrop"
     class={[
-      'pointer-events-none absolute inset-x-0 top-0 -z-10 h-24 bg-black/40 mask-smoothstep-to-bottom transition-opacity duration-200',
+      'pointer-events-none absolute inset-x-0 top-0 -z-10 h-[calc(6rem+var(--safe-area-top))] bg-black/40 mask-smoothstep-to-bottom transition-opacity duration-200',
       { 'opacity-0': !controlsVisible },
     ]}
   ></div>

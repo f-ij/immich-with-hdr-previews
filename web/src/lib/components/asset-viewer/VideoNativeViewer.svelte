@@ -467,7 +467,7 @@
         <div
           {@attach disableAutohide}
           class={[
-            'pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-black/80 mask-smoothstep-to-top transition-opacity duration-200',
+            'pointer-events-none absolute inset-x-0 bottom-0 h-[calc(12rem+var(--safe-area-bottom))] bg-black/80 mask-smoothstep-to-top transition-opacity duration-200',
             { 'opacity-0': !controlsVisible },
           ]}
         ></div>
@@ -475,7 +475,7 @@
           {@attach disableAutohide}
           data-testid="video-controls"
           class={[
-            'pointer-events-none relative z-10 flex h-32 w-full flex-col justify-end px-4 transition-[transform,opacity] duration-200',
+            'pointer-events-none relative z-10 flex h-[calc(8rem+var(--safe-area-bottom))] w-full flex-col justify-end pb-(--safe-area-bottom) ps-[calc(1rem+var(--safe-area-left))] pe-[calc(1rem+var(--safe-area-right))] transition-[transform,opacity] duration-200',
             { 'translate-y-full opacity-0': !controlsVisible },
           ]}
           aria-hidden={!controlsVisible}

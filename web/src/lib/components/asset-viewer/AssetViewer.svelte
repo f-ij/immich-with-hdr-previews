@@ -484,7 +484,7 @@
 
 <section
   id="immich-asset-viewer"
-  class="fixed inset-s-0 top-0 grid size-full grid-cols-4 grid-rows-[64px_1fr] overflow-hidden bg-black"
+  class="fixed inset-s-0 top-0 grid size-full grid-cols-4 grid-rows-[calc(64px+var(--safe-area-top))_1fr] overflow-hidden bg-black"
   {@attach focusTrap()}
   bind:this={assetViewerHtmlElement}
 >
@@ -521,7 +521,7 @@
   {/if}
 
   {#if $slideshowState === SlideshowState.None && showNavigation && !assetViewerManager.isShowEditor && !assetViewerManager.isFaceEditMode && previousAsset}
-    <div class="col-span-1 col-start-1 row-span-full row-start-1 my-auto justify-self-start">
+    <div class="col-span-1 col-start-1 row-span-full row-start-1 my-auto justify-self-start ps-(--safe-area-left)">
       <PreviousAssetAction onPreviousAsset={() => navigateAsset('previous')} />
     </div>
   {/if}
@@ -602,7 +602,9 @@
     {/if}
 
     {#if showOcrButton}
-      <div class="absolute inset-e-0 bottom-0 me-6 mb-6 drop-shadow-[0_0_1px_rgba(0,0,0,0.4)]">
+      <div
+        class="absolute inset-e-0 bottom-0 me-[calc(1.5rem+var(--safe-area-right))] mb-[calc(1.5rem+var(--safe-area-bottom))] drop-shadow-[0_0_1px_rgba(0,0,0,0.4)]"
+      >
         <OcrButton />
       </div>
     {/if}
@@ -613,7 +615,7 @@
   </div>
 
   {#if $slideshowState === SlideshowState.None && showNavigation && !assetViewerManager.isShowEditor && !assetViewerManager.isFaceEditMode && nextAsset}
-    <div class="col-span-1 col-start-4 row-span-full row-start-1 my-auto justify-self-end">
+    <div class="col-span-1 col-start-4 row-span-full row-start-1 my-auto justify-self-end pe-(--safe-area-right)">
       <NextAssetAction onNextAsset={() => navigateAsset('next')} />
     </div>
   {/if}
