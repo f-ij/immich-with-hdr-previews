@@ -17,8 +17,6 @@
     onNextAsset?: () => void;
     onVideoEnded?: () => void;
     onVideoStarted?: () => void;
-    controlsVisible?: boolean;
-    onClick?: () => void;
   }
 
   let {
@@ -34,8 +32,6 @@
     onNextAsset,
     onVideoEnded,
     onVideoStarted,
-    controlsVisible = true,
-    onClick,
   }: Props = $props();
 
   const effectiveAssetId = $derived(assetId ?? asset.id);
@@ -56,7 +52,5 @@
     {onVideoEnded}
     {onVideoStarted}
     {onClose}
-    {controlsVisible}
-    {onClick}
   />
 {/if}

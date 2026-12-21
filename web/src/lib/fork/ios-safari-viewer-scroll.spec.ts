@@ -1,4 +1,4 @@
-import { enableIphoneSafariViewerScroll } from '#lib/utils/ios-safari-viewer-scroll.ts';
+import { enableIphoneSafariViewerScroll } from '#lib/fork/ios-safari-viewer-scroll.ts';
 
 const iphoneSafari = {
   userAgent:

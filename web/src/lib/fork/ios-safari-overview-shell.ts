@@ -2,7 +2,7 @@ import {
   getIphoneSafariEnvironment,
   isIphoneSafariTab,
   type IphoneSafariEnvironment,
-} from '#lib/utils/ios-safari-scroll.ts';
+} from '#lib/fork/ios-safari-scroll.ts';
 import type { Attachment } from 'svelte/attachments';
 
 const OVERVIEW_SHELL_CLASS = 'ios-safari-overview-shell';

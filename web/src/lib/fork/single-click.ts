@@ -6,7 +6,7 @@ const DOUBLE_CLICK_DELAY = 300;
 // Calls `onClick` for a deliberate single click/tap only: not when the pointer was dragged,
 // not for multi-touch gestures (pinch), and not when the click turns out to be part of a double-click.
 export const singleClick =
-  (onClick?: () => void): Attachment<HTMLElement> =>
+  (onClick?: () => void, shouldHandle?: (target: EventTarget | null) => boolean): Attachment<HTMLElement> =>
   (node) => {
     let start: { pointerId: number; x: number; y: number } | undefined;
     let suppressNextClick = false;
@@ -28,7 +28,7 @@ export const singleClick =
 
     const handlePointerDown = (event: PointerEvent) => {
       activePointers.add(event.pointerId);
-      if (activePointers.size > 1 || event.button !== 0) {
+      if (activePointers.size > 1 || event.button !== 0 || (shouldHandle && !shouldHandle(event.target))) {
         start = undefined;
         suppressNextClick = true;
         clearPendingClick();
@@ -63,7 +63,7 @@ export const singleClick =
     };
 
     const handleClick = (event: MouseEvent) => {
-      if (event.button !== 0 || event.defaultPrevented) {
+      if (event.button !== 0 || event.defaultPrevented || (shouldHandle && !shouldHandle(event.target))) {
         return;
       }
 

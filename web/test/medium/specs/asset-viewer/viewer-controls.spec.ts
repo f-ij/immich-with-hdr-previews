@@ -3,24 +3,21 @@ import { factory } from '#test/common/factories.ts';
 import { expect, test } from '#test/medium/fixtures.ts';
 import type { Page } from '@playwright/test';
 
-const hiddenClasses = [/-translate-y-full/, /opacity-0/, /pointer-events-none/];
-
 const expectControlsHidden = async (page: Page) => {
+  const viewer = page.locator('#immich-asset-viewer');
   const actions = page.getByTestId('asset-viewer-navbar-actions');
-  for (const hiddenClass of hiddenClasses) {
-    await expect(actions).toHaveClass(hiddenClass);
-  }
+  await expect(viewer).toHaveAttribute('data-fork-controls-hidden', 'true');
   await expect(actions).toHaveAttribute('aria-hidden', 'true');
-  await expect(page.getByTestId('asset-viewer-navbar-backdrop')).toHaveClass(/opacity-0/);
+  await expect(actions).toHaveCSS('opacity', '0');
   // the close action always stays reachable
   await expect(page.getByLabel('go_back', { exact: true })).toBeVisible();
 };
 
 const expectControlsVisible = async (page: Page) => {
+  const viewer = page.locator('#immich-asset-viewer');
   const actions = page.getByTestId('asset-viewer-navbar-actions');
-  await expect(actions).not.toHaveClass(/-translate-y-full/);
+  await expect(viewer).toHaveAttribute('data-fork-controls-hidden', 'false');
   await expect(actions).toHaveAttribute('aria-hidden', 'false');
-  await expect(page.getByTestId('asset-viewer-navbar-backdrop')).not.toHaveClass(/opacity-0/);
 };
 
 test.describe('asset viewer controls', () => {
@@ -31,10 +28,10 @@ test.describe('asset viewer controls', () => {
     await app.viewer.waitForAsset(asset);
     await expectControlsVisible(page);
 
-    await page.getByTestId('photo-viewer').click();
+    await page.getByTestId('viewer-content').click();
     await expectControlsHidden(page);
 
-    await page.getByTestId('photo-viewer').click();
+    await page.getByTestId('viewer-content').click();
     await expectControlsVisible(page);
   });
 
@@ -44,7 +41,7 @@ test.describe('asset viewer controls', () => {
     await page.goto(Route.viewAsset({ id: asset.id }));
     await app.viewer.waitForAsset(asset);
 
-    await page.getByTestId('photo-viewer').dblclick();
+    await page.getByTestId('viewer-content').dblclick();
     // wait past the double-click window before asserting nothing toggled
     await page.waitForTimeout(500);
     await expectControlsVisible(page);
@@ -56,7 +53,7 @@ test.describe('asset viewer controls', () => {
     await page.goto(Route.viewAsset({ id: asset.id }));
     await app.viewer.waitForAsset(asset);
 
-    const box = (await page.getByTestId('photo-viewer').boundingBox())!;
+    const box = (await page.getByTestId('viewer-content').boundingBox())!;
     const x = box.x + box.width / 2;
     const y = box.y + box.height / 2;
     await page.mouse.move(x, y);

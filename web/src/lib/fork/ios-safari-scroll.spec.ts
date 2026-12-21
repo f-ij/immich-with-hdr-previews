@@ -1,4 +1,4 @@
-import { isIphoneSafariTab } from '#lib/utils/ios-safari-scroll.ts';
+import { isIphoneSafariTab } from '#lib/fork/ios-safari-scroll.ts';
 
 const iphoneSafari = {
   userAgent:

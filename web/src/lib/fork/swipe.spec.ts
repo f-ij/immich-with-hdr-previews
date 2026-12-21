@@ -1,4 +1,4 @@
-import { swipe } from '#lib/actions/swipe.ts';
+import { swipe } from '#lib/fork/swipe.ts';
 
 const dispatchPointer = (node: HTMLElement, type: string, pointerId: number, clientX: number) => {
   node.dispatchEvent(

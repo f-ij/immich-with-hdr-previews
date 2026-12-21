@@ -1,4 +1,4 @@
-import { enableIphoneSafariOverviewShell } from '#lib/utils/ios-safari-overview-shell.ts';
+import { enableIphoneSafariOverviewShell } from '#lib/fork/ios-safari-overview-shell.ts';
 
 const iphoneSafari = {
   userAgent:

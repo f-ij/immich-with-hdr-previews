@@ -1,6 +1,7 @@
 <script lang="ts">
   import { focusTrap } from '#lib/actions/focus-trap.ts';
-  import type { SwipeEvent } from '#lib/actions/swipe.ts';
+  import { forkAssetViewer } from '#lib/fork/asset-viewer.ts';
+  import type { SwipeEvent } from '#lib/fork/swipe.ts';
   import OnEvents from '#lib/components/OnEvents.svelte';
   import AssetViewerNavBar from '#lib/components/asset-viewer/AssetViewerNavBar.svelte';
   import { preloadManager } from '#lib/components/asset-viewer/PreloadManager.svelte.ts';
@@ -30,9 +31,6 @@
   import { navigateToAsset } from '#lib/utils/asset-utils.ts';
   import { handleError } from '#lib/utils/handle-error.ts';
   import { InvocationTracker } from '#lib/utils/invocationTracker.ts';
-  import { isIphoneSafariTab } from '#lib/utils/ios-safari-scroll.ts';
-  import '#lib/utils/ios-safari-viewer-scroll.css';
-  import { enableIphoneSafariViewerScroll } from '#lib/utils/ios-safari-viewer-scroll.ts';
   import { navigate } from '#lib/utils/navigation.ts';
   import { SlideshowHistory } from '#lib/utils/slideshow-history.ts';
   import { toTimelineAsset } from '#lib/utils/timeline-util.ts';
@@ -137,9 +135,6 @@
 
   let isPlayingOriginalVideo = $state($alwaysLoadOriginalVideo);
   let slideshowStartAssetId = $state<string>();
-  const allowVerticalPageScroll = browser && isIphoneSafariTab();
-  let areViewerControlsVisible = $state(true);
-  const toggleViewerControls = () => (areViewerControlsVisible = !areViewerControlsVisible);
 
   const setPlayOriginalVideo = (value: boolean) => {
     isPlayingOriginalVideo = value;
@@ -210,7 +205,6 @@
 
   onMount(() => {
     syncAssetViewerOpenClass(true);
-    const disableIphoneSafariViewerScroll = enableIphoneSafariViewerScroll(assetViewerHtmlElement);
     const slideshowStateUnsubscribe = slideshowState.subscribe((value) => {
       if (value === SlideshowState.PlaySlideshow) {
         slideshowHistory.reset();
@@ -231,7 +225,6 @@
     });
 
     return () => {
-      disableIphoneSafariViewerScroll();
       slideshowStateUnsubscribe();
       slideshowNavigationUnsubscribe();
     };
@@ -484,16 +477,14 @@
 
 <section
   id="immich-asset-viewer"
-  class="fixed inset-s-0 top-0 grid size-full grid-cols-4 grid-rows-[calc(64px+var(--safe-area-top))_1fr] overflow-hidden bg-black"
+  class="fixed inset-s-0 top-0 grid size-full grid-cols-4 grid-rows-[64px_1fr] overflow-hidden bg-black"
   {@attach focusTrap()}
+  {@attach forkAssetViewer()}
   bind:this={assetViewerHtmlElement}
 >
   <!-- Top navigation bar -->
   {#if $slideshowState === SlideshowState.None && !assetViewerManager.isShowEditor}
-    <div
-      data-testid="asset-viewer-navbar"
-      class="pointer-events-none col-span-4 col-start-1 row-span-1 row-start-1 transition-transform"
-    >
+    <div class="pointer-events-none col-span-4 col-start-1 row-span-1 row-start-1 transition-transform">
       <AssetViewerNavBar
         {asset}
         {album}
@@ -502,7 +493,6 @@
         onClose={onClose ? () => onClose(stack?.primaryAssetId ?? asset.id) : undefined}
         {isPlayingOriginalVideo}
         {setPlayOriginalVideo}
-        controlsVisible={areViewerControlsVisible}
       />
     </div>
   {/if}
@@ -521,7 +511,7 @@
   {/if}
 
   {#if $slideshowState === SlideshowState.None && showNavigation && !assetViewerManager.isShowEditor && !assetViewerManager.isFaceEditMode && previousAsset}
-    <div class="col-span-1 col-start-1 row-span-full row-start-1 my-auto justify-self-start ps-(--safe-area-left)">
+    <div class="col-span-1 col-start-1 row-span-full row-start-1 my-auto justify-self-start">
       <PreviousAssetAction onPreviousAsset={() => navigateAsset('previous')} />
     </div>
   {/if}
@@ -540,8 +530,6 @@
         onVideoEnded={() => navigateAsset()}
         onVideoStarted={handleVideoStarted}
         playOriginalVideo={isPlayingOriginalVideo}
-        controlsVisible={areViewerControlsVisible}
-        onClick={toggleViewerControls}
       />
     {:else if viewerKind === 'LiveVideoViewer'}
       <VideoWrapperViewer
@@ -554,23 +542,13 @@
         onNextAsset={() => navigateAsset('next')}
         onVideoEnded={() => (assetViewerManager.isPlayingMotionPhoto = false)}
         playOriginalVideo={isPlayingOriginalVideo}
-        controlsVisible={areViewerControlsVisible}
-        onClick={toggleViewerControls}
       />
     {:else if viewerKind === 'ImagePanaramaViewer'}
       <ImagePanoramaViewer {asset} {ocrData} />
     {:else if viewerKind === 'CropArea'}
       <CropArea {asset} />
     {:else if viewerKind === 'PhotoViewer'}
-      <PhotoViewer
-        cursor={{ ...cursor, current: asset }}
-        {sharedLink}
-        {ocrData}
-        {assetFaces}
-        {onSwipe}
-        {allowVerticalPageScroll}
-        onClick={toggleViewerControls}
-      />
+      <PhotoViewer cursor={{ ...cursor, current: asset }} {sharedLink} {ocrData} {assetFaces} {onSwipe} />
     {:else if viewerKind === 'VideoViewer'}
       <VideoWrapperViewer
         {asset}
@@ -584,8 +562,6 @@
         onVideoEnded={() => navigateAsset()}
         onVideoStarted={handleVideoStarted}
         playOriginalVideo={isPlayingOriginalVideo}
-        controlsVisible={areViewerControlsVisible}
-        onClick={toggleViewerControls}
       />
     {/if}
 
@@ -602,9 +578,7 @@
     {/if}
 
     {#if showOcrButton}
-      <div
-        class="absolute inset-e-0 bottom-0 me-[calc(1.5rem+var(--safe-area-right))] mb-[calc(1.5rem+var(--safe-area-bottom))] drop-shadow-[0_0_1px_rgba(0,0,0,0.4)]"
-      >
+      <div class="absolute inset-e-0 bottom-0 me-6 mb-6 drop-shadow-[0_0_1px_rgba(0,0,0,0.4)]">
         <OcrButton />
       </div>
     {/if}
@@ -615,7 +589,7 @@
   </div>
 
   {#if $slideshowState === SlideshowState.None && showNavigation && !assetViewerManager.isShowEditor && !assetViewerManager.isFaceEditMode && nextAsset}
-    <div class="col-span-1 col-start-4 row-span-full row-start-1 my-auto justify-self-end pe-(--safe-area-right)">
+    <div class="col-span-1 col-start-4 row-span-full row-start-1 my-auto justify-self-end">
       <NextAssetAction onNextAsset={() => navigateAsset('next')} />
     </div>
   {/if}

@@ -1,0 +1,40 @@
+/*
+ * Fork quarantine: tap-to-toggle AssetViewer navbar and video controls.
+ * Targets stock upstream DOM structure so AssetViewerNavBar and VideoNativeViewer stay untouched.
+ */
+
+#immich-asset-viewer div:has(> [data-testid='asset-viewer-navbar-actions']) > .mask-smoothstep-to-bottom,
+#immich-asset-viewer media-controller > .mask-smoothstep-to-top {
+  transition: opacity 200ms ease;
+}
+
+#immich-asset-viewer [data-testid='asset-viewer-navbar-actions'],
+#immich-asset-viewer media-controller > div:has(> media-control-bar) {
+  transition:
+    transform 200ms ease,
+    opacity 200ms ease;
+}
+
+#immich-asset-viewer[data-fork-controls-hidden='true']
+  div:has(> [data-testid='asset-viewer-navbar-actions'])
+  > .mask-smoothstep-to-bottom,
+#immich-asset-viewer[data-fork-controls-hidden='true'] media-controller > .mask-smoothstep-to-top {
+  opacity: 0;
+}
+
+#immich-asset-viewer[data-fork-controls-hidden='true'] [data-testid='asset-viewer-navbar-actions'] {
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+#immich-asset-viewer[data-fork-controls-hidden='true'] media-controller > div:has(> media-control-bar) {
+  transform: translateY(100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+#immich-asset-viewer[data-fork-controls-hidden='true'] media-controller media-control-bar,
+#immich-asset-viewer[data-fork-controls-hidden='true'] media-controller immich-time-range {
+  pointer-events: none;
+}

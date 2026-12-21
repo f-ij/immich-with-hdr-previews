@@ -1,4 +1,4 @@
-import { singleClick } from '#lib/actions/single-click.ts';
+import { singleClick } from '#lib/fork/single-click.ts';
 
 const click = (node: HTMLElement, detail: number) =>
   node.dispatchEvent(new MouseEvent('click', { bubbles: true, button: 0, detail }));

@@ -1,0 +1,90 @@
+/*
+ * Fork quarantine: iOS / standalone PWA edge-to-edge full-screen & safe-area rules.
+ * Kept out of upstream Svelte components to minimize merge conflicts.
+ */
+
+:root {
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-left: env(safe-area-inset-left, 0px);
+  --safe-area-right: env(safe-area-inset-right, 0px);
+
+  --navbar-height: calc(4.5rem + 4px + var(--safe-area-top));
+  --navbar-height-md: calc(4.5rem + 4px - 14px + var(--safe-area-top));
+}
+
+/* Pad top navigation and selection control bars around safe areas */
+#dashboard-navbar {
+  padding-top: var(--safe-area-top);
+  padding-inline-start: var(--safe-area-left);
+  padding-inline-end: var(--safe-area-right);
+}
+
+[data-testid='control-bar'] {
+  padding-top: calc(0.5rem + var(--safe-area-top));
+  padding-inline-start: calc(0.5rem + var(--safe-area-left));
+  padding-inline-end: calc(0.5rem + var(--safe-area-right));
+}
+
+/* Inset UserPageLayout grid horizontally so timeline & sidebar clear side safe areas */
+header + div:has(> #sidebar) {
+  padding-inline-start: var(--safe-area-left);
+  padding-inline-end: var(--safe-area-right);
+}
+
+/* Pad AssetViewer chrome around safe areas while keeping media edge-to-edge */
+#immich-asset-viewer {
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  grid-template-rows: calc(64px + var(--safe-area-top)) 1fr;
+}
+
+#immich-asset-viewer div:has(> [data-testid='asset-viewer-navbar-actions']) {
+  height: calc(4rem + var(--safe-area-top));
+  padding-top: var(--safe-area-top);
+  padding-inline-start: calc(0.75rem + var(--safe-area-left));
+  padding-inline-end: calc(0.75rem + var(--safe-area-right));
+}
+
+#immich-asset-viewer div:has(> [data-testid='asset-viewer-navbar-actions']) > .mask-smoothstep-to-bottom {
+  height: calc(6rem + var(--safe-area-top));
+}
+
+#immich-asset-viewer media-controller > .mask-smoothstep-to-top {
+  height: calc(12rem + var(--safe-area-bottom));
+}
+
+#immich-asset-viewer media-controller > div:has(> media-control-bar) {
+  height: calc(8rem + var(--safe-area-bottom));
+  padding-bottom: var(--safe-area-bottom);
+  padding-inline-start: calc(1rem + var(--safe-area-left));
+  padding-inline-end: calc(1rem + var(--safe-area-right));
+}
+
+#immich-asset-viewer > .justify-self-start {
+  padding-inline-start: var(--safe-area-left);
+}
+
+#immich-asset-viewer > .justify-self-end {
+  padding-inline-end: var(--safe-area-right);
+}
+
+@media (display-mode: standalone) {
+  html,
+  body {
+    height: 100dvh;
+    min-height: 100dvh;
+  }
+
+  /* Keep white black-translucent iOS status bar text readable on light theme headers */
+  html.light #dashboard-navbar::before {
+    content: '';
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: var(--safe-area-top);
+    background: rgba(0, 0, 0, 0.35);
+    pointer-events: none;
+    z-index: 50;
+  }
+}

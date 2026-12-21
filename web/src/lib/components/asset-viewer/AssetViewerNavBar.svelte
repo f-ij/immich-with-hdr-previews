@@ -35,7 +35,6 @@
     onClose?: () => void;
     isPlayingOriginalVideo: boolean;
     setPlayOriginalVideo: (value: boolean) => void;
-    controlsVisible?: boolean;
   }
 
   let {
@@ -46,7 +45,6 @@
     onClose,
     isPlayingOriginalVideo = false,
     setPlayOriginalVideo,
-    controlsVisible = true,
   }: Props = $props();
 
   const isOwner = $derived(authManager.authenticated && asset.ownerId === authManager.user.id);
@@ -76,28 +74,16 @@
 <CommandPaletteDefaultProvider name={$t('assets')} actions={withoutIcons([Close, Cast, ...Object.values(Actions)])} />
 
 <div
-  class="relative isolate flex h-[calc(4rem+var(--safe-area-top))] place-items-center justify-between pt-(--safe-area-top) ps-[calc(0.75rem+var(--safe-area-left))] pe-[calc(0.75rem+var(--safe-area-right))] drop-shadow-[0_0_1px_rgba(0,0,0,0.4)] transition-transform duration-200"
+  class="relative isolate flex h-16 place-items-center justify-between px-3 drop-shadow-[0_0_1px_rgba(0,0,0,0.4)] transition-transform duration-200"
 >
-  <div
-    data-testid="asset-viewer-navbar-backdrop"
-    class={[
-      'pointer-events-none absolute inset-x-0 top-0 -z-10 h-[calc(6rem+var(--safe-area-top))] bg-black/40 mask-smoothstep-to-bottom transition-opacity duration-200',
-      { 'opacity-0': !controlsVisible },
-    ]}
-  ></div>
-  <!-- Close stays reachable while the other controls are hidden -->
-  <div class="dark pointer-events-auto" data-testid="asset-viewer-close-action">
+  <div class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-24 bg-black/40 mask-smoothstep-to-bottom"></div>
+  <div class="dark pointer-events-auto">
     <ActionButton action={Close} />
   </div>
 
   <div
-    class={[
-      'dark -m-1 flex items-center gap-2 overflow-x-auto p-1 transition-[transform,opacity] duration-200 *:shrink-0',
-      controlsVisible ? 'pointer-events-auto' : 'pointer-events-none -translate-y-full opacity-0',
-    ]}
+    class="dark pointer-events-auto -m-1 flex items-center gap-2 overflow-x-auto p-1 *:shrink-0"
     data-testid="asset-viewer-navbar-actions"
-    aria-hidden={!controlsVisible}
-    inert={!controlsVisible}
   >
     {#if assetViewerManager.isImageLoading}
       <Tooltip text={$t('loading')}>

@@ -26,8 +26,7 @@
   import { queryClient } from '#lib/queries/client.ts';
   import { keyboardManager } from '#lib/stores/keyboard-manager.svelte.ts';
   import { mediaQueryManager } from '#lib/stores/media-query-manager.svelte.ts';
-  import '#lib/utils/ios-safari-overview-shell.css';
-  import { iphoneSafariOverviewShell } from '#lib/utils/ios-safari-overview-shell.ts';
+  import { iphoneSafariOverviewShell } from '#lib/fork/ios-safari-overview-shell.ts';
   import { isAssetViewerRoute, navigate } from '#lib/utils/navigation.ts';
   import { getTimes, toTimelineAsset, type ScrubberListener } from '#lib/utils/timeline-util.ts';
   import {

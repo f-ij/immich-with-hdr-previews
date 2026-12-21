@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { singleClick } from '#lib/actions/single-click.ts';
   import VideoRemoteViewer from '#lib/components/asset-viewer/VideoRemoteViewer.svelte';
   import FaceEditor from '#lib/components/asset-viewer/face-editor/FaceEditor.svelte';
   import { assetViewerFadeDuration } from '#lib/constants.ts';
@@ -63,8 +62,6 @@
     onVideoEnded?: () => void;
     onVideoStarted?: () => void;
     onClose?: () => void;
-    controlsVisible?: boolean;
-    onClick?: () => void;
   }
 
   let {
@@ -79,8 +76,6 @@
     onVideoEnded = () => {},
     onVideoStarted = () => {},
     onClose = () => {},
-    controlsVisible = true,
-    onClick,
   }: Props = $props();
 
   let videoPlayer: HTMLVideoElement | undefined = $state();
@@ -324,18 +319,6 @@
     }
   };
 
-  const handlePlaying = (video: HTMLVideoElement) => {
-    if (hasFocused) {
-      return;
-    }
-
-    video.focus();
-    hasFocused = true;
-  };
-
-  // The bar is shown/hidden together with the viewer controls, so media-chrome must not autohide it on its own.
-  const disableAutohide = (node: HTMLElement) => node.setAttribute('noautohide', '');
-
   let containerWidth = $state(0);
   let containerHeight = $state(0);
 
@@ -406,14 +389,19 @@
             disablePictureInPicture
             playsinline
             {...useSwipe(onSwipe)}
-            {@attach singleClick(onClick)}
-            data-testid="video-viewer"
             class="h-full object-contain"
             oncanplay={(e: Event) => handleCanPlay(e.currentTarget as HTMLVideoElement)}
             onloadedmetadata={() => (hasLoadedMetadata = true)}
             onended={onVideoEnded}
             onseeking={onSeeking}
-            onplaying={(e: Event) => handlePlaying(e.currentTarget as HTMLVideoElement)}
+            onplaying={(e: Event) => {
+              if (hasFocused) {
+                return;
+              }
+
+              (e.currentTarget as HTMLElement).focus();
+              hasFocused = true;
+            }}
             onclose={onClose}
             poster={getAssetMediaUrl({ id: asset.id, size: AssetMediaSize.Preview, cacheKey })}
           ></hls-video>
@@ -427,14 +415,19 @@
             disablePictureInPicture
             playsinline
             {...useSwipe(onSwipe)}
-            {@attach singleClick(onClick)}
-            data-testid="video-viewer"
             class="h-full object-contain"
             oncanplay={(e) => handleCanPlay(e.currentTarget)}
             onloadedmetadata={() => (hasLoadedMetadata = true)}
             onended={onVideoEnded}
             onseeking={onSeeking}
-            onplaying={(e) => handlePlaying(e.currentTarget)}
+            onplaying={(e) => {
+              if (hasFocused) {
+                return;
+              }
+
+              e.currentTarget.focus();
+              hasFocused = true;
+            }}
             onclose={onClose}
             poster={getAssetMediaUrl({ id: asset.id, size: AssetMediaSize.Preview, cacheKey })}
           ></video>
@@ -464,27 +457,9 @@
           </media-settings-menu>
         {/if}
 
-        <div
-          {@attach disableAutohide}
-          class={[
-            'pointer-events-none absolute inset-x-0 bottom-0 h-[calc(12rem+var(--safe-area-bottom))] bg-black/80 mask-smoothstep-to-top transition-opacity duration-200',
-            { 'opacity-0': !controlsVisible },
-          ]}
-        ></div>
-        <div
-          {@attach disableAutohide}
-          data-testid="video-controls"
-          class={[
-            'pointer-events-none relative z-10 flex h-[calc(8rem+var(--safe-area-bottom))] w-full flex-col justify-end pb-(--safe-area-bottom) ps-[calc(1rem+var(--safe-area-left))] pe-[calc(1rem+var(--safe-area-right))] transition-[transform,opacity] duration-200',
-            { 'translate-y-full opacity-0': !controlsVisible },
-          ]}
-          aria-hidden={!controlsVisible}
-          inert={!controlsVisible}
-        >
-          <media-control-bar
-            part="bottom"
-            class={['flex h-10 w-full gap-2', controlsVisible ? 'pointer-events-auto' : 'pointer-events-none']}
-          >
+        <div class="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-black/80 mask-smoothstep-to-top"></div>
+        <div class="pointer-events-none relative z-10 flex h-32 w-full flex-col justify-end px-4">
+          <media-control-bar part="bottom" class="pointer-events-auto flex h-10 w-full gap-2">
             <media-play-button class="shrink-0 rounded-full p-2 outline-none">
               <Icon slot="play" icon={mdiPlay} />
               <Icon slot="pause" icon={mdiPause} />
@@ -513,11 +488,7 @@
               <media-settings-menu-button class="shrink-0 rounded-full p-2 outline-none"></media-settings-menu-button>
             {/if}
           </media-control-bar>
-          <immich-time-range
-            class={[
-              'h-8 w-full rounded-lg px-2 pb-3 outline-none',
-              controlsVisible ? 'pointer-events-auto' : 'pointer-events-none',
-            ]}
+          <immich-time-range class="pointer-events-auto h-8 w-full rounded-lg px-2 pb-3 outline-none"
           ></immich-time-range>
         </div>
       </media-controller>

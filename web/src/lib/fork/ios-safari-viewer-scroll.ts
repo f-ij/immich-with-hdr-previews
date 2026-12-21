@@ -3,7 +3,7 @@ import {
   getIphoneSafariEnvironment,
   isIphoneSafariTab,
   type IphoneSafariEnvironment,
-} from '#lib/utils/ios-safari-scroll.ts';
+} from '#lib/fork/ios-safari-scroll.ts';
 
 const VIEWER_SCROLL_ROOT_ATTRIBUTE = 'data-ios-safari-viewer-scroll-root';
 const PORTRAIT_SCROLL_RUNWAY_POSITION = 128;
